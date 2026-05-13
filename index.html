@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>栏目-母题-延展选题可视化</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --panel: #ffffff;
+      --ink: #242424;
+      --muted: #686868;
+      --line: #ded8cf;
+      --accent: #2f6f73;
+      --accent-soft: #e1eff0;
+      --gold: #a46a2a;
+      --rose: #9c515f;
+      --green: #557052;
+      --blue: #526f93;
+      --shadow: 0 12px 30px rgba(36, 36, 36, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 20px;
+      border-right: 1px solid var(--line);
+      background: #fbfaf7;
+      overflow: auto;
+    }
+
+    main {
+      padding: 32px;
+      overflow: hidden;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .brand {
+      margin-bottom: 28px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      color: var(--ink);
+      background: var(--panel);
+      outline: none;
+      font-size: 14px;
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .nav button,
+    .toolbar button {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+
+    .nav button {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .nav button.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #17484b;
+      font-weight: 650;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .toolbar button {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 22px;
+    }
+
+    .summary,
+    .identity,
+    .column-card,
+    .topic,
+    .route {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .summary {
+      padding: 24px;
+    }
+
+    .summary h2 {
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    .summary p {
+      margin-top: 12px;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .identity {
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      align-content: center;
+    }
+
+    .identity strong {
+      display: block;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .identity span {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .route {
+      margin-bottom: 22px;
+      padding: 18px;
+    }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .route-step {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fbfaf7;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .columns {
+      display: grid;
+      gap: 18px;
+    }
+
+    .column-card {
+      overflow: hidden;
+    }
+
+    .column-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .column-head h2 {
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: #f0ede6;
+      color: #4c4c4c;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      align-self: start;
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge.business { background: var(--accent); }
+    .badge.brand { background: var(--blue); }
+    .badge.learn { background: var(--gold); }
+    .badge.life { background: var(--green); }
+    .badge.entry { background: var(--rose); }
+
+    .topic-list {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .topic {
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .topic summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 15px 16px;
+      font-weight: 700;
+    }
+
+    .topic summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .topic summary::after {
+      content: "+";
+      float: right;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .topic[open] summary::after {
+      content: "-";
+    }
+
+    .ideas {
+      display: grid;
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+
+    .idea {
+      border-left: 3px solid var(--accent);
+      background: #fbfaf7;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 9px 11px;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .empty {
+      display: none;
+      padding: 26px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+      background: var(--panel);
+    }
+
+    .empty.visible {
+      display: block;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+      }
+
+      main {
+        padding: 20px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .route-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      aside {
+        display: none;
+      }
+
+      .shell {
+        display: block;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      .column-card,
+      .summary,
+      .identity,
+      .route {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <h1>栏目-母题-延展选题</h1>
+        <p>气味 / 线香 / 东方生活方式内容系统</p>
+      </div>
+
+      <input id="search" class="search" type="search" placeholder="搜索栏目、母题、选题">
+
+      <div class="nav" id="nav">
+        <button class="active" data-filter="all">全部栏目</button>
+        <button data-filter="business">气味生意观察</button>
+        <button data-filter="brand">香氛品牌为什么成立</button>
+        <button data-filter="learn">新入行线香观察</button>
+        <button data-filter="life">东方生活方式不是摆设</button>
+        <button data-filter="entry">新手也能懂的香</button>
+      </div>
+
+      <div class="toolbar">
+        <button id="expandAll">全部展开</button>
+        <button id="collapseAll">全部折叠</button>
+        <button id="printPage">打印</button>
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <div class="summary">
+          <h2>从账号定位到可写选题</h2>
+          <p>把“前快消品牌人 + 新入行线香从业者”的身份，转化成 5 个稳定栏目、15 个长期母题和一组可持续延展选题。</p>
+        </div>
+
+        <div class="identity">
+          <div>
+            <strong>账号身份</strong>
+            <span>前快消品牌人 × 新入行线香从业者</span>
+          </div>
+          <div>
+            <strong>观察视角</strong>
+            <span>商业 + 心理视角拆解气味 / 生活方式品牌相关生意</span>
+          </div>
+          <div>
+            <strong>内容边界</strong>
+            <span>不装专家，不做玄学式香文化，不停留在审美堆砌</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="route">
+        <h3>选题生成路径</h3>
+        <div class="route-grid">
+          <div class="route-step">账号定位</div>
+          <div class="route-step">内容类型</div>
+          <div class="route-step">栏目</div>
+          <div class="route-step">母题</div>
+          <div class="route-step">延展选题</div>
+        </div>
+      </section>
+
+      <section class="columns" id="columns"></section>
+      <div class="empty" id="empty">没有匹配的栏目或选题。</div>
+    </main>
+  </div>
+
+  <script>
+    const columns = [
+      {
+        id: "business",
+        title: "气味生意观察",
+        badge: "商业拆解",
+        badgeClass: "business",
+        meta: ["A 类商业拆解", "懂生意", "懂品牌", "懂用户为什么买"],
+        intro: "用前快消品牌人的视角，看气味产品如何被理解、购买、复购和传播。",
+        topics: [
+          {
+            title: "香氛 / 线香如何从审美品变成消费品？",
+            ideas: [
+              "从快消视角看香氛：复购不是靠高级感，而是靠生活场景",
+              "为什么很多香氛产品好看，但很难成为日常用品？",
+              "线香要进入现代生活，先要解决哪些使用门槛？",
+              "一个低频品类，如何变成生活习惯？",
+              "气味产品不能只负责好闻，还要负责被使用"
+            ]
+          },
+          {
+            title: "气味产品的溢价从哪里来？",
+            ideas: [
+              "香氛品牌的溢价，到底来自气味、包装还是信任？",
+              "为什么有些香卖得贵，用户却觉得合理？",
+              "一个线香品牌如何让用户相信它不只是“贵”？",
+              "香氛产品的价格感，是怎么被内容和体验建立起来的？",
+              "生活方式品牌卖贵，不靠玄，而靠解释力"
+            ]
+          },
+          {
+            title: "香氛产品如何完成转化？",
+            ideas: [
+              "闻不到的东西，怎么在线上卖出去？",
+              "香氛品牌为什么特别需要小样和线下体验？",
+              "香氛产品的第一单，很多时候买的不是香，而是信任",
+              "线下试闻在香氛品牌里到底承担什么角色？",
+              "香氛详情页最难讲清楚的，不是香调，而是想象"
+            ]
+          }
+        ]
+      },
+      {
+        id: "brand",
+        title: "香氛品牌为什么成立",
+        badge: "品牌判断",
+        badgeClass: "brand",
+        meta: ["A 类商业拆解", "C 类社会观察", "品牌判断力", "文化表达"],
+        intro: "用品牌、内容、用户心理和文化表达的视角，拆解一个香氛 / 生活方式品牌为什么能被记住、被相信、被购买。",
+        topics: [
+          {
+            title: "一个香氛品牌靠什么被记住？",
+            ideas: [
+              "一个香氛品牌有没有灵魂，先看它怎么命名",
+              "香氛品牌真正的资产，不只是气味，而是记忆点",
+              "为什么有些香氛品牌会让人觉得“有世界观”？",
+              "香氛品牌的记忆点，来自产品名、气味还是价值观？",
+              "好的香氛品牌，应该让用户记住什么？"
+            ]
+          },
+          {
+            title: "香氛品牌如何建立信念感？",
+            ideas: [
+              "很多香氛品牌有审美，但没有信念感",
+              "香气不是用来制造东方感的，而是用来承载价值",
+              "不是所有会讲东方美学的品牌，都懂怎么做香",
+              "香氛品牌真正难的，不是审美，而是让香气承载价值",
+              "一个品牌到底相信什么，决定了它能不能被长期记住"
+            ]
+          },
+          {
+            title: "香氛品牌如何讲东方？",
+            ideas: [
+              "很多东方香氛品牌的问题，不是不美，而是没有结构",
+              "东方香氛品牌不能只停留在“氛围很好”",
+              "东方文化在品牌里，是装饰还是结构？",
+              "香气如何从传统符号变成现代生活方式？",
+              "为什么有些新中式品牌看起来很美，却很难让人相信？"
+            ]
+          }
+        ]
+      },
+      {
+        id: "learn",
+        title: "新入行线香观察",
+        badge: "学习记录",
+        badgeClass: "learn",
+        meta: ["E 类入门科普", "A 类学习记录", "真实感", "不装专家"],
+        intro: "以新入行线香从业者的身份，记录自己如何系统理解行业、建立判断力，并把学习过程转化为可被读者理解的观察。",
+        topics: [
+          {
+            title: "新入行者应该先看懂什么？",
+            ideas: [
+              "新入行香氛赛道，我决定先看懂这 5 件事",
+              "香氛不只是香水：我重新理解了这个赛道",
+              "做线香之前，我先给自己列了一张学习地图",
+              "作为新入行者，我先不急着讲香学",
+              "我进入线香行业后，最先想弄明白的几个问题"
+            ]
+          },
+          {
+            title: "如何不装专家地建立判断力？",
+            ideas: [
+              "我为什么不想把香讲得太玄？",
+              "新手写香氛内容，最容易犯的错误是什么？",
+              "不懂香学，也可以从哪些角度观察香氛品牌？",
+              "新入行者最重要的不是懂很多术语，而是有问题意识",
+              "我如何避免把线香讲成玄学或高级感表演？"
+            ]
+          },
+          {
+            title: "从食品快消转入线香，我能带来什么视角？",
+            ideas: [
+              "从食品快消转到线香，我最先关注的不是香材，而是复购",
+              "做过快消后，我看线香会先看使用场景",
+              "食品快消经验教会我的品牌判断：产品要进入真实生活",
+              "线香不是只要有文化感，还要回答用户为什么反复使用",
+              "一个生活方式产品，最后都要回到“用户什么时候用”"
+            ]
+          }
+        ]
+      },
+      {
+        id: "life",
+        title: "东方生活方式不是摆设",
+        badge: "生活方式",
+        badgeClass: "life",
+        meta: ["C 类社会观察", "D 类品味随笔", "思想辨识度", "品味感"],
+        intro: "从香、茶、器物、空间和日常秩序出发，观察东方生活方式为什么在今天重新被需要，以及它如何进入真实生活。",
+        topics: [
+          {
+            title: "为什么今天的人重新需要东方生活方式？",
+            ideas: [
+              "东方生活方式热的背后，是现代人的秩序感焦虑",
+              "为什么越忙乱的人，越容易被香、茶和器物吸引？",
+              "东方生活方式不是复古，而是现代人的心理修复方式",
+              "为什么现代人越来越需要安静、分寸和留白？",
+              "香、茶、空间为什么会变成心理安放的容器？"
+            ]
+          },
+          {
+            title: "什么是真正进入日常的东方审美？",
+            ideas: [
+              "东方审美不是摆拍，而是日常里的分寸感",
+              "为什么有些新中式看起来很美，却不像真实生活？",
+              "好的东方生活方式，不该让人有表演感",
+              "东方审美进入日常，靠的不是堆元素，而是改节奏",
+              "有分寸的生活方式，比高级感更难"
+            ]
+          },
+          {
+            title: "生活方式产品为什么会被人需要？",
+            ideas: [
+              "人为什么需要一点仪式感？",
+              "某些消费本质上是在修复情绪",
+              "一种气味为什么会让空间成立？",
+              "好品味不是贵，而是知道什么该少一点",
+              "生活方式产品真正卖的，是人想如何安放自己"
+            ]
+          }
+        ]
+      },
+      {
+        id: "entry",
+        title: "新手也能懂的香",
+        badge: "入门科普",
+        badgeClass: "entry",
+        meta: ["E 类入门科普", "低门槛", "可接近", "不制造门槛"],
+        intro: "用低门槛、不装腔、不劝退的方式，把线香、气味和东方生活方式相关知识讲清楚。",
+        topics: [
+          {
+            title: "新手如何低压力接触香？",
+            ideas: [
+              "新手接触线香，最容易被哪些词吓退？",
+              "第一次用线香，应该先知道什么？",
+              "不想装懂香，可以从哪些生活场景开始？",
+              "线香入门，不一定要从贵的开始",
+              "新手不用急着懂香材，先知道自己为什么想用香"
+            ]
+          },
+          {
+            title: "香如何进入真实生活？",
+            ideas: [
+              "香不是供起来的，它可以出现在很普通的一天里",
+              "一个人在家点香，真正需要的是什么？",
+              "线香适合放在哪些日常场景里？",
+              "睡前、读书、整理房间，香可以怎样自然出现？",
+              "香不是为了显得高级，而是为了让生活慢下来一点"
+            ]
+          },
+          {
+            title: "哪些基础概念需要被讲清楚？",
+            ideas: [
+              "线香到底是什么？",
+              "线香、盘香、香薰蜡烛有什么不同？",
+              "什么是沉香、檀香、合香？",
+              "留香、扩香、烟感，这些词到底怎么理解？",
+              "新手买线香，应该避开哪些常见误区？"
+            ]
+          }
+        ]
+      }
+    ];
+
+    const columnsEl = document.getElementById("columns");
+    const searchEl = document.getElementById("search");
+    const emptyEl = document.getElementById("empty");
+    const navEl = document.getElementById("nav");
+    let activeFilter = "all";
+
+    function render() {
+      const query = searchEl.value.trim().toLowerCase();
+      columnsEl.innerHTML = "";
+
+      const filtered = columns
+        .filter(column => activeFilter === "all" || column.id === activeFilter)
+        .map(column => {
+          const topics = column.topics.map(topic => {
+            const ideas = topic.ideas.filter(idea => {
+              const haystack = [column.title, column.intro, topic.title, idea, ...column.meta].join(" ").toLowerCase();
+              return !query || haystack.includes(query);
+            });
+            const topicMatches = !query || [column.title, column.intro, topic.title, ...column.meta].join(" ").toLowerCase().includes(query);
+            return { ...topic, ideas: topicMatches ? topic.ideas : ideas };
+          }).filter(topic => topic.ideas.length > 0);
+
+          const columnMatches = !query || [column.title, column.intro, ...column.meta].join(" ").toLowerCase().includes(query);
+          return { ...column, topics: columnMatches ? column.topics : topics };
+        })
+        .filter(column => column.topics.length > 0);
+
+      emptyEl.classList.toggle("visible", filtered.length === 0);
+
+      filtered.forEach(column => {
+        const article = document.createElement("article");
+        article.className = "column-card";
+        article.dataset.column = column.id;
+        article.innerHTML = `
+          <div class="column-head">
+            <div>
+              <h2>${column.title}</h2>
+              <p>${column.intro}</p>
+              <div class="meta">${column.meta.map(item => `<span class="pill">${item}</span>`).join("")}</div>
+            </div>
+            <span class="badge ${column.badgeClass}">${column.badge}</span>
+          </div>
+          <div class="topic-list">
+            ${column.topics.map(topic => `
+              <details class="topic" open>
+                <summary>${topic.title}</summary>
+                <div class="ideas">
+                  ${topic.ideas.map(idea => `<div class="idea">${idea}</div>`).join("")}
+                </div>
+              </details>
+            `).join("")}
+          </div>
+        `;
+        columnsEl.appendChild(article);
+      });
+    }
+
+    navEl.addEventListener("click", event => {
+      const button = event.target.closest("button[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll(".nav button").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      render();
+    });
+
+    searchEl.addEventListener("input", render);
+
+    document.getElementById("expandAll").addEventListener("click", () => {
+      document.querySelectorAll("details.topic").forEach(item => item.open = true);
+    });
+
+    document.getElementById("collapseAll").addEventListener("click", () => {
+      document.querySelectorAll("details.topic").forEach(item => item.open = false);
+    });
+
+    document.getElementById("printPage").addEventListener("click", () => window.print());
+
+    render();
+  </script>
+</body>
+</html>
